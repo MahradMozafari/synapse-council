@@ -1,0 +1,86 @@
++----------------------------------------------------------------------------------------------------------+
+|                              HYBRID INTELLIGENCE COUNCIL - FULL FLOW                                     |
++----------------------------------------------------------------------------------------------------------+
+|                                                                                                          |
+|  [User Prompt] --> | META-ROUTER |                                                                       |
+|                        |                                                                                 |
+|                        v                                                                                 |
+|  +------------------+------------------+------------------+------------------+------------------------+  |
+|  | Analyze Prompt   | Select Arch      | Dynamic Roles    | Phase Planning   | Thread Refresh Mgmt   |  |
+|  | (complexity,     | (Hierarchical,   | (2-5 agents,     | (Research ->     | (confidence check,    |  |
+|  |  domain, type)   |  Debate, etc)    |  multi-thread)   |  Debate -> Synth)|  kill/respawn)        |  |
+|  +------------------+------------------+------------------+------------------+------------------------+  |
+|                        |                                                                                 |
+|                        v                                                                                 |
+|  +-------------------------------- GLOBAL BLACKBOARD L0 (Shared State + Reducers) --------------------+  |
+|  |  prompt | router_decision | current_phase | confidence | token_budget | final_output | exec_log   |  |
+|  +------------------------------------------------------------------------------------------------------+
+|                        |                                                                                 |
+|         +--------------+--------------+--------------+                                                   |
+|         v              v              v              v                                                   |
+|  +------------+ +------------+ +------------+ +------------+                                             |
+|  | Research   | | Debate     | | Planning   | | Synthesis  |  <-- PHASE BLACKBOARDS L1                   |
+|  | Phase BB   | | Phase BB   | | Phase BB   | | Phase BB   |                                             |
+|  +------------+ +------------+ +------------+ +------------+                                             |
+|         |              |              |              |                                                    |
+|         v              v              v              v                                                   |
+|  +------------+ +------------+ +------------+ +------------+                                             |
+|  | Research   | | Debate     | | Planning   | | Synthesis  |  <-- GROUP BLACKBOARDS L2                   |
+|  | Team BB    | | Group BB   | | Team BB    | | Team BB    |      (membership isolated)                  |
+|  +------------+ +------------+ +------------+ +------------+                                             |
+|         |              |              |              |                                                    |
+|         v              v              v              v                                                   |
+|  +------------+ +------------+ +------------+ +------------+                                             |
+|  | Research   | | Debate     | | Planning   | | Synthesis  |  <-- ABSTRACTION MEMORIES L3                |
+|  | Abstraction| | Abstraction| | Abstraction| | Abstraction|      (compressed, no pollution)             |
+|  +------------+ +------------+ +------------+ +------------+                                             |
+|                        |                                                                                 |
+|                        v                                                                                 |
+|  +------------------------------- HIERARCHICAL EXECUTION -----------------------------------------+     |
+|  |  LAYER 1: Research (parallel agents, explore-heavy)                                            |     |
+|  |       --> LAYER 2: Analysis (analysis-focused)                                                 |     |
+|  |       --> LAYER 3: Debate (critique-heavy, N rounds, thread refresh)                           |     |
+|  |       --> LAYER 4: Synthesis (merge-focused)                                                   |     |
+|  |       --> LAYER 5: Review (validation-strict, quality gate)                                    |     |
+|  |       --> [Final Output]                                                                       |     |
+|  +------------------------------------------------------------------------------------------------+     |
+|                        |                                                                                 |
+|                        v                                                                                 |
+|  +------------------------------- DYNAMIC PROTOCOLS PER PHASE ------------------------------------+     |
+|  | Research = explore-heavy (findings, sources, gaps)                                             |     |
+|  | Analysis = analysis-focused (evidence, assumptions, risks)                                     |     |
+|  | Debate   = critique-heavy (position, counterarguments, rebuttals, concessions)                 |     |
+|  | Synthesis = merge-focused (merged_content, conflicts_resolved, consensus_level)                 |     |
+|  | Review   = validation-strict (quality_score, issues, suggestions, passed)                      |     |
+|  +------------------------------------------------------------------------------------------------+     |
+|                                                                                                          |
++----------------------------------------------------------------------------------------------------------+
+
+THREAD REFRESH MECHANISM:
++----------------------------------------------------------------+
+|  ThreadRefreshMonitor (after each agent round)                 |
+|                                                                |
+|  confidence < 0.4? --YES--> REFRESH                            |
+|       |                        |                               |
+|       NO                       +--> 1. Extract essential state |
+|       v                        +--> 2. Kill thread             |
+|  similarity > 0.92? --YES-->   +--> 3. Spawn fresh thread     |
+|       |                        +--> 4. Inject compressed ctx   |
+|       NO                       +--> 5. Log refresh event      |
+|       v                        +--> 6. Set cooldown (2 rnd)   |
+|  rounds >= max? --YES-->                                       |
+|       |                                                        |
+|       NO --> [Continue normally]                               |
++----------------------------------------------------------------+
+
+MULTI-THREAD EXAMPLE:
++----------------------------------------------------------------+
+|  Role: "Pro-Regulation Advocate" (Claude-3.5-Sonnet)           |
+|                                                                |
+|  Thread t0: Argues safety-first approach                       |
+|  Thread t1: Argues consumer protection angle                   |
+|  Thread t2: Argues international coordination                  |
+|                                                                |
+|  Each thread = independent LLM instance                        |
+|  Each explores a different argument line                       |
++----------------------------------------------------------------+

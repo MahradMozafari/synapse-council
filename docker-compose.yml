@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  council:
+    build: .
+    env_file: .env
+    environment:
+      - PYTHONPATH=/app
+      - CHECKPOINT_BACKEND=postgres
+      - CHECKPOINT_URL=postgresql://council:council@db:5432/council
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+
+  council-test:
+    build: .
+    env_file: .env
+    environment:
+      - PYTHONPATH=/app
+    entrypoint: ["python", "-m", "pytest", "tests/", "-v", "--tb=short"]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: council
+      POSTGRES_PASSWORD: council
+      POSTGRES_DB: council
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U council"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:

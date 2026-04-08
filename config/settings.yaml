@@ -1,0 +1,166 @@
+# Hybrid Intelligence Council - Configuration
+# =============================================
+
+system:
+  name: "Hybrid Intelligence Council"
+  version: "1.0.0"
+  log_level: "INFO"
+  max_total_tokens: 500000
+  max_phases: 10
+  default_timeout_seconds: 300
+
+# LLM Provider Configuration
+llm_providers:
+  grok4:
+    provider: "openai_compatible"
+    model: "grok-4"
+    base_url: "${GROK_BASE_URL}"
+    api_key: "${GROK_API_KEY}"
+    temperature: 0.7
+    max_tokens: 8192
+    cost_per_1k_input: 0.01
+    cost_per_1k_output: 0.03
+    capabilities:
+      - "reasoning"
+      - "code_generation"
+      - "analysis"
+    tier: "premium"
+
+  claude_sonnet:
+    provider: "anthropic"
+    model: "claude-3.5-sonnet-20241022"
+    api_key: "${ANTHROPIC_API_KEY}"
+    temperature: 0.7
+    max_tokens: 8192
+    cost_per_1k_input: 0.003
+    cost_per_1k_output: 0.015
+    capabilities:
+      - "reasoning"
+      - "writing"
+      - "analysis"
+      - "critique"
+    tier: "premium"
+
+  gpt4o:
+    provider: "openai"
+    model: "gpt-4o"
+    api_key: "${OPENAI_API_KEY}"
+    temperature: 0.7
+    max_tokens: 8192
+    cost_per_1k_input: 0.005
+    cost_per_1k_output: 0.015
+    capabilities:
+      - "reasoning"
+      - "code_generation"
+      - "structured_output"
+      - "meta_routing"
+    tier: "premium"
+
+  gemini_flash:
+    provider: "google"
+    model: "gemini-2.0-flash"
+    api_key: "${GOOGLE_API_KEY}"
+    temperature: 0.7
+    max_tokens: 8192
+    cost_per_1k_input: 0.0001
+    cost_per_1k_output: 0.0004
+    capabilities:
+      - "fast_response"
+      - "summarization"
+      - "brainstorming"
+    tier: "economy"
+
+  llama_405b:
+    provider: "groq"
+    model: "llama-3.1-405b-reasoning"
+    api_key: "${GROQ_API_KEY}"
+    temperature: 0.7
+    max_tokens: 8192
+    cost_per_1k_input: 0.002
+    cost_per_1k_output: 0.006
+    capabilities:
+      - "reasoning"
+      - "open_source_perspective"
+      - "diverse_viewpoint"
+    tier: "standard"
+
+# Meta-Router Configuration
+meta_router:
+  classifier_model: "gpt4o"
+  max_dynamic_roles: 5
+  min_dynamic_roles: 2
+  complexity_thresholds:
+    simple: 0.3
+    medium: 0.5
+    complex: 0.7
+    research: 0.8
+    debate: 0.85
+  phase_templates:
+    simple: ["research", "synthesis"]
+    medium: ["research", "analysis", "synthesis", "review"]
+    complex: ["research", "analysis", "debate", "synthesis", "review"]
+    research: ["research", "deep_research", "analysis", "synthesis", "review"]
+    debate: ["research", "analysis", "debate", "counter_debate", "synthesis", "review"]
+
+# Thread Refresh Configuration
+thread_refresh:
+  enabled: true
+  confidence_threshold: 0.4
+  repetition_similarity_threshold: 0.92
+  max_rounds_before_force_refresh: 5
+  state_compression_strategy: "abstractive_summary"
+  refresh_cooldown_rounds: 2
+
+# Blackboard Configuration
+blackboard:
+  global:
+    max_entries: 1000
+    ttl_seconds: 3600
+  phase_level:
+    max_entries_per_phase: 500
+    auto_summarize_threshold: 300
+  group_level:
+    max_entries_per_group: 200
+    isolation_strict: true
+  abstraction:
+    max_summary_tokens: 2000
+    compression_ratio: 0.3
+    auto_compress_threshold: 5000
+
+# Checkpointing
+checkpoint:
+  backend: "sqlite"
+  sqlite_path: "./data/checkpoints.db"
+  auto_checkpoint_interval: 5
+  max_versions: 50
+
+# Communication Protocols
+protocols:
+  research:
+    name: "explore-heavy"
+    required_fields: ["findings", "sources", "confidence", "gaps"]
+    max_message_tokens: 4000
+  debate:
+    name: "critique-heavy"
+    required_fields: ["position", "evidence", "counterarguments", "rebuttals", "confidence"]
+    max_message_tokens: 3000
+  synthesis:
+    name: "merge-focused"
+    required_fields: ["merged_content", "conflicts_resolved", "consensus_level"]
+    max_message_tokens: 5000
+  review:
+    name: "validation-strict"
+    required_fields: ["quality_score", "issues", "suggestions", "pass"]
+    max_message_tokens: 2000
+
+# Quality Control
+quality:
+  min_confidence_threshold: 0.6
+  max_iterations: 3
+  consensus_threshold: 0.75
+  quality_gate_scores:
+    research: 0.7
+    analysis: 0.7
+    debate: 0.65
+    synthesis: 0.8
+    review: 0.85

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hybrid Intelligence Council</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <nav class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <div class="logo-text">
+                        <h1>HIC</h1>
+                        <span>Hybrid Intelligence Council</span>
+                    </div>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">📊</span>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" data-page="ask">
+                    <span class="nav-icon">💬</span>
+                    <span></span>
+                </li>
+                <li class="nav-item" data-page="history">
+                    <span class="nav-icon">📋</span>
+                    <span>History</span>
+                </li>
+                <li class="nav-item" data-page="settings">
+                    <span class="nav-icon">⚙️</span>
+                    <span>Settings</span>
+                </li>
+                <li class="nav-item" data-page="docs">
+                    <span class="nav-icon">📖</span>
+                    <span></span>
+                </li>
+                <li class="nav-item" data-page="source">
+                    <span class="nav-icon">🔍</span>
+                    <span></span>
+                </li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="status-badge" id="statusBadge">
+                    <span class="status-dot"></span>
+                    <span>...</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Mobile Top Bar -->
+        <div class="mobile-topbar">
+            <button class="menu-btn" onclick="toggleSidebar()">☰</button>
+            <span class="mobile-title">HIC</span>
+        </div>
+
+        <!-- Main Content -->
+        <main class="content" id="mainContent">
+
+            <!-- Dashboard Page -->
+            <div class="page active" id="page-dashboard">
+                <div class="page-header">
+                    <h2>Dashboard</h2>
+                    <p>‌</p>
+                </div>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card gradient-blue">
+                        <div class="stat-icon">🔑</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statKeys">-</span>
+                            <span class="stat-label">API</span>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-green">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statSessions">0</span>
+                            <span class="stat-label"></span>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-purple">
+                        <div class="stat-icon">🤖</div>
+                        <div class="stat-info">
+                            <span class="stat-value">5</span>
+                            <span class="stat-label"></span>
+                        </div>
+                    </div>
+                    <div class="stat-card gradient-orange">
+                        <div class="stat-icon">🐍</div>
+                        <div class="stat-info">
+                            <span class="stat-value" id="statPython">-</span>
+                            <span class="stat-label">Python</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🚀 Start</h3>
+                    <p>:</p>
+                    <div class="quick-ask">
+                        <input type="text" id="quickAskInput" placeholder="..." class="input-field">
+                        <button class="btn btn-primary" onclick="quickAsk()"></button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>🏗️</h3>
+                    <div class="arch-flow">
+                        <div class="flow-step"><span class="flow-emoji">📥</span><span></span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step active-step"><span class="flow-emoji">🧭</span><span>Meta-Router</span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step"><span class="flow-emoji">🔬</span><span></span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step"><span class="flow-emoji">⚔️</span><span></span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step"><span class="flow-emoji">🔗</span><span></span></div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-step"><span class="flow-emoji">📤</span><span>Output</span></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>📋</h3>
+                    <div id="recentSessions"><p class="text-muted">‌.</p></div>
+                </div>
+            </div>
+
+            <!-- Ask Page -->
+            <div class="page" id="page-ask">
+                <div class="page-header">
+                    <h2></h2>
+                    <p>‌</p>
+                </div>
+                <div class="card">
+                    <div class="form-group">
+                        <label></label>
+                        <textarea id="askInput" class="input-field textarea" rows="4" placeholder=":"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label></label>
+                            <input type="number" id="askTimeout" class="input-field" value="120" min="30" max="600">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary btn-lg" id="askBtn" onclick="submitAsk()">
+                        <span id="askBtnText">🚀</span>
+                        <span id="askSpinner" class="spinner hidden"></span>
+                    </button>
+                </div>
+
+                <div class="card hidden" id="progressCard">
+                    <h3>📡</h3>
+                    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                    <div id="progressLog" class="log-box"></div>
+                </div>
+
+                <div class="card hidden" id="resultCard">
+                    <h3>✅</h3>
+                    <div class="result-meta" id="resultMeta"></div>
+                    <div class="result-output" id="resultOutput"></div>
+                </div>
+            </div>
+
+            <!-- History Page -->
+            <div class="page" id="page-history">
+                <div class="page-header">
+                    <h2>History</h2>
+                    <p>‌</p>
+                </div>
+                <div id="historyList"></div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="page-settings">
+                <div class="page-header">
+                    <h2>Settings</h2>
+                    <p>API KeysSettings</p>
+                </div>
+
+                <div class="card">
+                    <h3>🔑 API Keys</h3>
+                    <p class="text-muted">API Keys‌.‌.</p>
+                    <div class="api-keys-grid" id="apiKeysGrid">
+                        <div class="key-row">
+                            <label>OpenAI (GPT-4o)</label>
+                            <div class="key-input-wrap">
+                                <input type="password" id="key_OPENAI_API_KEY" class="input-field" placeholder="sk-...">
+                                <button class="btn-icon" onclick="togglePassword('key_OPENAI_API_KEY')">👁️</button>
+                            </div>
+                        </div>
+                        <div class="key-row">
+                            <label>Anthropic (Claude)</label>
+                            <div class="key-input-wrap">
+                                <input type="password" id="key_ANTHROPIC_API_KEY" class="input-field" placeholder="sk-ant-...">
+                                <button class="btn-icon" onclick="togglePassword('key_ANTHROPIC_API_KEY')">👁️</button>
+                            </div>
+                        </div>
+                        <div class="key-row">
+                            <label>Google (Gemini)</label>
+                            <div class="key-input-wrap">
+                                <input type="password" id="key_GOOGLE_API_KEY" class="input-field" placeholder="AI...">
+                                <button class="btn-icon" onclick="togglePassword('key_GOOGLE_API_KEY')">👁️</button>
+                            </div>
+                        </div>
+                        <div class="key-row">
+                            <label>Groq (Llama)</label>
+                            <div class="key-input-wrap">
+                                <input type="password" id="key_GROQ_API_KEY" class="input-field" placeholder="gsk_...">
+                                <button class="btn-icon" onclick="togglePassword('key_GROQ_API_KEY')">👁️</button>
+                            </div>
+                        </div>
+                        <div class="key-row">
+                            <label>xAI (Grok)</label>
+                            <div class="key-input-wrap">
+                                <input type="password" id="key_GROK_API_KEY" class="input-field" placeholder="xai-...">
+                                <button class="btn-icon" onclick="togglePassword('key_GROK_API_KEY')">👁️</button>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="saveApiKeys()">💾 Save</button>
+                    <span id="keySaveStatus" class="save-status"></span>
+                </div>
+
+                <div class="card">
+                    <h3>📄 Settingssettings.yaml)</h3>
+                    <p class="text-muted">Settings YAML.‌‌.</p>
+                    <textarea id="configEditor" class="input-field code-editor" rows="20"></textarea>
+                    <button class="btn btn-primary" onclick="saveConfig()">💾 Save Settings</button>
+                    <span id="configSaveStatus" class="save-status"></span>
+                </div>
+            </div>
+
+            <!-- Docs Page -->
+            <div class="page" id="page-docs">
+                <div class="page-header">
+                    <h2></h2>
+                    <p></p>
+                </div>
+                <div class="docs-layout">
+                    <div class="docs-sidebar" id="docsSidebar"></div>
+                    <div class="docs-content">
+                        <div id="docsViewer" class="md-content">
+                            <div class="empty-state">
+                                <span class="empty-icon">📖</span>
+                                <p></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Source Page -->
+            <div class="page" id="page-source">
+                <div class="page-header">
+                    <h2></h2>
+                    <p>‌</p>
+                </div>
+                <div class="docs-layout">
+                    <div class="docs-sidebar" id="sourceSidebar"></div>
+                    <div class="docs-content">
+                        <div id="sourceViewer" class="code-content">
+                            <div class="empty-state">
+                                <span class="empty-icon">🔍</span>
+                                <p></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+# ============================================================================
+# Hybrid Intelligence Council — Models Configuration
+
+#
+
+#   -=API
+#   -‌= fallback (
+#
+# March 2026 — 5 providers: OpenAI, Anthropic, Google, Groq, xAI
+# ============================================================================
+
+# ---------------------------------------------------------------------------
+
+# Model Comparison Table (Quick Reference)
+# ---------------------------------------------------------------------------
+#
+# ┌──────────────────────┬───────────┬──────────┬─────────┬──────────────────┐
+# │ Model                │ Provider  │ Speed    │ Quality │ Cost/1K out      │
+# ├──────────────────────┼───────────┼──────────┼─────────┼──────────────────┤
+# │ GPT-4o               │ OpenAI    │ ★★★☆☆   │ ★★★★★  │ $0.015           │
+# │ GPT-4o-mini          │ OpenAI    │ ★★★★☆   │ ★★★☆☆  │ $0.0006          │
+# │ Claude 3.5 Sonnet    │ Anthropic │ ★★★☆☆   │ ★★★★★  │ $0.015           │
+# │ Claude 3 Haiku       │ Anthropic │ ★★★★☆   │ ★★★☆☆  │ $0.00125         │
+# │ Gemini 2.0 Flash     │ Google    │ ★★★★★   │ ★★★☆☆  │ $0.0004          │
+# │ Gemini 1.5 Pro       │ Google    │ ★★★★☆   │ ★★★★☆  │ $0.005           │
+# │ Llama 3.1 405B (Groq)│ Groq      │ ★★★★☆   │ ★★★★☆  │ $0.006           │
+# │ Llama 3.1 70B (Groq) │ Groq      │ ★★★★★   │ ★★★☆☆  │ $0.0006          │
+# │ Grok-4               │ xAI       │ ★★★☆☆   │ ★★★★★  │ $0.03            │
+# └──────────────────────┴───────────┴──────────┴─────────┴──────────────────┘
+
+# ---------------------------------------------------------------------------
+# 1. Meta-Router —
+#    Needs: structured_output, tool_calling, strong reasoning
+
+# ---------------------------------------------------------------------------
+meta_router:
+  primary: gpt4o
+  fallback:
+    - claude_sonnet
+    - gemini_pro
+    - grok4
+  notes: "Meta-Router MUST produce valid JSON. GPT-4o is most reliable for this."
+
+# ---------------------------------------------------------------------------
+# 2. Orchestrator —‌
+#    Needs: deep reasoning, planning, long context
+
+# ---------------------------------------------------------------------------
+orchestrator:
+  primary: gpt4o
+  fallback:
+    - grok4
+    - claude_sonnet             # critique
+    - gemini_pro
+  notes: "Orchestrator manages agent lifecycle. Needs reliable tool_calling."
+
+# ---------------------------------------------------------------------------
+# 3. Researcher —
+#    Needs: diverse perspectives, multilingual, grounding
+
+# ---------------------------------------------------------------------------
+researcher:
+  primary: claude_sonnet
+  fallback:
+    - gpt4o
+    - grok4
+    - llama_405b
+    - gemini_pro                # grounding +
+  notes: "Use MULTIPLE providers for diverse research perspectives."
+
+# ---------------------------------------------------------------------------
+# 4. Critic —
+#    Needs: critical thinking, skepticism, precision
+
+# ---------------------------------------------------------------------------
+critic:
+  primary: claude_sonnet
+  fallback:
+    - grok4
+    - gpt4o
+    - llama_405b
+  notes: "Critic SHOULD be a different provider than the researcher for genuine debate."
+
+# ---------------------------------------------------------------------------
+# 5. Synthesizer —‌
+#    Needs: speed, summarization, cost-effective
+
+# ---------------------------------------------------------------------------
+synthesizer:
+  primary: gemini_flash
+  fallback:
+    - claude_haiku
+    - gpt4o_mini
+    - llama_70b
+  notes: "Synthesis is high-volume. Use cheapest model that meets quality threshold."
+
+# ---------------------------------------------------------------------------
+# 6. Coder —
+#    Needs: code generation, debugging, structured output
+
+# ---------------------------------------------------------------------------
+coder:
+  primary: claude_sonnet
+  fallback:
+    - gpt4o
+    - grok4
+    - llama_405b
+  notes: "Claude Sonnet currently leads in code generation benchmarks."
+
+# ---------------------------------------------------------------------------
+# 7. Fast Worker —
+#    Needs: ultra-fast response, low cost
+
+# ---------------------------------------------------------------------------
+fast_worker:
+  primary: gemini_flash
+  fallback:
+    - llama_70b                 # Groq =
+    - claude_haiku
+    - gpt4o_mini
+  notes: "For brainstorming, formatting, simple tasks. Speed > Quality."
+
+# ---------------------------------------------------------------------------
+# 8. Vision —
+#    Needs: image understanding, multimodal
+
+# ---------------------------------------------------------------------------
+vision:
+  primary: gemini_flash
+  fallback:
+    - gpt4o                     # vision
+    - gemini_pro                # vision + grounding
+  notes: "Gemini excels at vision tasks with lowest cost."
+
+# ---------------------------------------------------------------------------
+# 9. Voice —TTS/STT)
+#    Needs: speech-to-text, text-to-speech
+
+# ---------------------------------------------------------------------------
+voice:
+  primary: gemini_flash         # TTS/STT
+  fallback:
+    - gpt4o                     # OpenAI realtime
+  notes: "Gemini offers free TTS/STT. OpenAI has better real-time streaming."
+
+# ---------------------------------------------------------------------------
+# 10. Document — Documentation (PDF/DOCX/XLSX)
+#     Needs: long context, document parsing, extraction
+
+# ---------------------------------------------------------------------------
+document:
+  primary: claude_sonnet
+  fallback:
+    - gemini_pro                # 2M token context
+    - gpt4o
+  notes: "Claude has best document comprehension. Gemini has longest context window."
+
+# ---------------------------------------------------------------------------
+# 11. RAG —
+#     Needs: grounding, search integration, retrieval
+
+# ---------------------------------------------------------------------------
+rag:
+  primary: gemini_pro           # Google Search grounding
+  fallback:
+    - gemini_flash              # grounding +
+    - gpt4o                     # web browsing
+  notes: "Gemini's Google Search grounding is best for real-time information."
+
+# ---------------------------------------------------------------------------
+# Debate Strategy —‌
+# ---------------------------------------------------------------------------
+
+#
+# Round 1: Researcher (Claude) vs Critic (Grok) —
+# Round 2: Researcher (GPT-4o) vs Critic (Claude) —provider
+# Round 3: Synthesizer (Gemini Flash) —
+#
+
+
+debate_strategy:
+  rotate_providers: true
+  min_unique_providers: 2
+  force_different_for_critic: true
+
+# ---------------------------------------------------------------------------
+# Cost Limits —
+# ---------------------------------------------------------------------------
+cost_limits:
+  max_per_session_usd: 1.00
+  max_per_day_usd: 10.00
+  warn_at_percent: 80
+  economy_mode_threshold: 0.50
